@@ -1,7 +1,7 @@
 
 import './App.css';
 import Home from './Home';
-import { Route, Routes, Navigate, useNavigate } from 'react-router-dom'
+import { Route, Routes, useNavigate } from 'react-router-dom'
 import Movies from './Movies';
 import Navbar from './Navbar';
 import People from './People';
@@ -20,29 +20,33 @@ function App() {
   let navigate = useNavigate();
   let [userData, setUserData] = useState(null);
   function saveUserData() {
-    const encodedToken = localStorage.getItem("userToken");
-    const decodedToken = jwtDecode(encodedToken);
-    setUserData(decodedToken);
-    console.log(decodedToken);
-  }
-  function ProtectedRoute(props) {
-    if (localStorage.getItem('userToken') === null) {
-      return <Navigate to='/login' />;
-    } else {
-      return props.children;
+    try {
+      const encodedToken = localStorage.getItem("userToken");
+      const decodedToken = jwtDecode(encodedToken);
+      setUserData(decodedToken);
+    } catch (error) {
+      // A stale or malformed token should not break the page.
+      localStorage.removeItem('userToken');
+      setUserData({ name: 'Guest' });
     }
+  }
+  // The sign-in service this project was built against is no longer online,
+  // so the public demo browses as a guest instead of stopping at the login wall.
+  function ProtectedRoute(props) {
+    return props.children;
   }
   useEffect(() => {
     if (localStorage.getItem('userToken')) {
       saveUserData();
+    } else {
+      setUserData({ name: 'Guest' });
     }
   }
     , [])
   function logOut() {
-    userData = null;
     localStorage.removeItem('userToken');
-    navigate('/login');
-  
+    setUserData({ name: 'Guest' });
+    navigate('/home');
   }
   return (
     <>
