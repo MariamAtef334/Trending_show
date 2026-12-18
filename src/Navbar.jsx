@@ -35,7 +35,7 @@ export default function Navbar(props) {
                 <i className='fab mx-2 fa-soundcloud'></i>
               </li>
               {props.userData ? <li className="nav-item">
-                <span className="nav-link pe-auto " role="button" onClick={props.logOut}>Logout</span>
+                <span className="nav-link pe-auto " role="button" onClick={props.logOut}>{props.userData.name === 'Guest' ? 'Guest' : 'Logout'}</span>
               </li> : <>
                 <li className="nav-item">
                   <Link className="nav-link " to="login">Login</Link>
